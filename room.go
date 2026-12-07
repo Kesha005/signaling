@@ -3,7 +3,8 @@ package signaling
 import (
 	"sync"
 
-	"github.com/gorilla/websocket"
+	"github.com/google/uuid"
+	
 )
 
 // Signaling server room which represents room which 2 peers exchanged ice candidate and
@@ -12,9 +13,43 @@ import (
 //Room has name and password it is for protect other to connect to others rooms
 //Also will be protecting for connected sessions. It means only 2 peers can be in one room.
 // It will be temporary now. Maybe changed in next versions maybe )))
+
+
+
+
+type RoomState string 
+
+
+const (
+	RoomStatusWaiting = "waiting"
+	RoomStatusActive = "active"
+
+	RoomStatusClosing = "closing"
+
+	RoomStatusClosed = "closed"
+)
+
+
 type room struct{		
-	senderPeer *websocket.Conn
-	receiver *websocket.Conn
-	roomMutex sync.Mutex
+	id string
+
+	caller *peer
+
+	called *peer
+	//This is room status
+	state RoomState
+
+	//RWMutex for concurrent reading but non concurrent writing
+	roomMutex sync.RWMutex
 }
 
+
+
+
+//Create room with args but which ????
+// So i can create room but i dont know how is it ?
+func NewRoom()*room{
+	return &room{
+		id: uuid.New().String(),
+	}
+}
