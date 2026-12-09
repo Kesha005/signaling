@@ -75,6 +75,8 @@ func (s *server)handleMessages(conn *websocket.Conn){
 	peer.ReadPump()	
 }
 
+
+
 func (s *server) RunServer() {
 	
 }
