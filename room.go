@@ -53,3 +53,27 @@ func NewRoom()*room{
 		id: uuid.New().String(),
 	}
 }
+
+
+func (r * room)AddCalledPeer(req RoomConnectRequest,peer *peer)bool{
+
+	//TODO add password to room later
+	if req.RoomId!= r.id{
+		return false
+	}
+	r.roomMutex.Lock()
+	if r.called!=nil{
+		r.roomMutex.Unlock()
+		return false
+	}
+
+
+	//TODO status must be check by heartbeat of by peers if disconnect room status must be changed 
+	r.called = peer
+	r.state  = RoomStatusActive
+	r.roomMutex.Unlock()
+
+	return true 
+}
+
+

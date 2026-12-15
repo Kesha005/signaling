@@ -12,21 +12,30 @@ const (
 	EventRoomInit = "room-init"
 	EventRoomConnect = "room-connect"	
 
-	EventRoomActive = "room-active"
+	EventRoomCreated = "room-created"
+	EventFailed      = "failed"
 
-	EventRoomClosing = "room-closing"
+	EventStateRoomActive = "room-active"
 
-	EventRoomClosed = "room-closed"
+	EventStateRoomClosing = "room-closing"
 
-	EventPeerDisconnect = "room-peer-disconnect"
+	EventStateRoomClosed = "room-closed"
 
-	EventPeerJoined = "room-peer-join"
+	EventStatePeerDisconnect = "room-peer-disconnect"
+
+	EventStatePeerJoined = "room-peer-joined"
 	
 
 	// TODO this message type will be send to second peer on the room but if it there but yet
 	EventRoomMessage ="room-message"
 
-	EventRoomClose = "room-close"
+)
+
+
+type PayloadType string 
+const (
+	PayloadICE = "ice"
+	PayloadSDP = "sdp"
 )
 
 type Event interface{
@@ -42,34 +51,54 @@ func (RoomInit)Type()EventType{return EventType(EventRoomInit)}
 
 
 
-type RoomConnect struct{
+type EventState struct{
+	StateMessage string `json:"state_message"`
+}
+func (EventState)Type()EventType{return EventType(EventRoomCreated)}
+
+type EventFailure struct {
+	Message string `json:"message"`
+}
+func (EventFailure) Type() EventType { return EventType(EventFailed) }
+
+
+type RoomConnectRequest struct{
 	RoomId string `json:"room_id"`
 	Password string `json:"password"`
 }
 
-func(RoomConnect)Type()EventType{return EventType(EventRoomConnect)}
+
+func(RoomConnectRequest)Type()EventType{return EventType(EventRoomConnect)}
+
+
+
+
+
 
 
 type Envelope struct{
 	Type EventType `json:"event_type"`
-	Payload json.RawMessage `json:"payload"`
+	PayloadData json.RawMessage `json:"payload_data"`
 }
 
 
 
 
 
-func NewEnveloper(e Event)(Envelope,error){
+
+
+func NewEnvelope(e Event)(Envelope,error){
 	b,err := json.Marshal(e)
 
 	if err!=nil{
 		return Envelope{},err
 	}
-	return Envelope{Type:  e.Type(),Payload: b},nil
+	return Envelope{Type:  e.Type(),PayloadData: b},nil
 }
 
+
 func (e Envelope)Decode(dst Event)error{
-	return json.Unmarshal(e.Payload,dst)
+	return json.Unmarshal(e.PayloadData,dst)
 }
 
 
